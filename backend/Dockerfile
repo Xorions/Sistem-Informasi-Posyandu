@@ -47,8 +47,8 @@ RUN mkdir -p \
     bootstrap/cache \
     && composer dump-autoload --no-dev --classmap-authoritative \
     && composer check-platform-reqs --no-dev \
-    && php artisan event:cache \
-    && php artisan view:cache
+    && APP_ENV=local php artisan event:cache \
+    && APP_ENV=local php artisan view:cache
 
 FROM base AS runtime
 

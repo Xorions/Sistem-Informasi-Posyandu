@@ -38,6 +38,8 @@ jobs:
 
       - name: Install Composer dependencies
         working-directory: backend
+        env:
+          APP_ENV: testing
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Prepare environment
