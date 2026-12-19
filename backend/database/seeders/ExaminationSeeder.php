@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Child;
 use App\Models\Examination;
 use App\Models\FollowUp;
-use App\Models\GrowthStandard;
 use App\Models\Immunization;
 use App\Models\Posyandu;
 use App\Models\Schedule;
@@ -151,24 +150,7 @@ class ExaminationSeeder extends Seeder
                 }
             }
         }
-        // Growth standards dummy
-        $indicators = ['weight', 'height', 'head_circumference', 'arm_circumference'];
-        foreach ($indicators as $ind) {
-            for ($age = 0; $age < 60; $age += 6) {
-                $val = match ($ind) {
-                    'weight' => 3 + ($age * 0.45),
-                    'height' => 50 + ($age * 1.5),
-                    'head_circumference' => 35 + ($age * 0.35),
-                    'arm_circumference' => 11 + ($age * 0.1),
-                    default => 10,
-                };
-                GrowthStandard::firstOrCreate(['indicator' => $ind, 'gender' => 'ALL', 'age_min' => $age, 'age_max' => $age + 5], [
-                    'reference_type' => 'median',
-                    'reference_value' => round($val, 1),
-                    'source' => 'Internal median approximation (ganti dengan standar resmi)',
-                    'version' => '1.0',
-                ]);
-            }
-        }
+        // Standar pertumbuhan dikelola terpisah di GrowthStandardSeeder
+        $this->call(GrowthStandardSeeder::class);
     }
 }

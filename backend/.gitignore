@@ -7,8 +7,15 @@
 /storage/pail
 /vendor
 .env
+.env.*
 .env.backup
 .env.production
+!.env.example
+/database/data/*.csv
+/database/data/*.xlsx
+/database/data/*.xls
+/storage/app/import-errors/
+/storage/app/import-credentials/
 .phpactor.json
 .phpunit.result.cache
 Homestead.json

@@ -21,9 +21,9 @@ use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-// TEMPORARY: Preview inspection route - active in spike environment
-// WAJIB DIHAPUS SEBELUM MERGE KE MAIN/PRODUCTION RESMI
-if (in_array(config('app.env'), ['preview', 'production', 'local'])) {
+// Preview-only inspection route: HANYA terdaftar pada environment 'preview'.
+// Tidak pernah terdaftar pada production, local, atau testing.
+if (app()->environment('preview')) {
     Route::get('/preview/ip-debug', function (\Illuminate\Http\Request $request) {
         return response()->json([
             'environment' => config('app.env'),

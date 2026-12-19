@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
+use App\Models\User;
 use App\Support\Mask;
 use Illuminate\Support\Facades\Request;
 
@@ -11,7 +12,13 @@ class AuditLogService
     public static function log(string $action, string $module, $recordId = null, $old = null, $new = null): void
     {
         $user = auth()->user();
-        $userId = $user?->id ?? (($module === 'auth' || $module === 'users') && is_numeric($recordId) ? (int) $recordId : null);
+        $userId = $user?->id;
+        if ($userId === null && ($module === 'auth' || $module === 'users') && is_numeric($recordId)) {
+            $candidateId = (int) $recordId;
+            if (User::whereKey($candidateId)->exists()) {
+                $userId = $candidateId;
+            }
+        }
 
         $oldArray = is_object($old) && method_exists($old, 'toArray') ? $old->toArray() : $old;
         $newArray = is_object($new) && method_exists($new, 'toArray') ? $new->toArray() : $new;

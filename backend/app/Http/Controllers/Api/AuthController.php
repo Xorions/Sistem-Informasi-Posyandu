@@ -47,6 +47,22 @@ class AuthController extends Controller
             return response()->json(['success' => false, 'message' => 'Akun tidak aktif'], 403);
         }
 
+        if ($user->must_change_password) {
+            AuditLogService::log(
+                'LOGIN_BLOCKED_PASSWORD_CHANGE',
+                'auth',
+                $user->id,
+                null,
+                ['email' => $user->email, 'name' => $user->name, 'reason' => 'Wajib ganti password awal']
+            );
+
+            return response()->json([
+                'success' => false,
+                'must_change_password' => true,
+                'message' => 'Akun wajib mengganti password terlebih dahulu melalui tautan reset password.',
+            ], 403);
+        }
+
         $token = $user->createToken('posyandu-token')->plainTextToken;
 
         AuditLogService::log('LOGIN', 'auth', $user->id, null, ['email' => $user->email, 'name' => $user->name]);
@@ -110,7 +126,10 @@ class AuthController extends Controller
             'password' => 'required|min:8|confirmed',
         ]);
         $status = Password::reset($request->only('email', 'password', 'password_confirmation', 'token'), function (User $user, string $password) {
-            $user->forceFill(['password' => Hash::make($password)])->setRememberToken(Str::random(60));
+            $user->forceFill([
+                'password' => Hash::make($password),
+                'must_change_password' => false,
+            ])->setRememberToken(Str::random(60));
             $user->save();
             event(new PasswordReset($user));
         });
