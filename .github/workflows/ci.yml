@@ -1,0 +1,76 @@
+name: Backend CI (PostgreSQL)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: posyandu_digital_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, pgsql, gd, zip, intl, bcmath, exif
+          coverage: none
+
+      - name: Install Composer dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Prepare environment
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run PHPUnit test suite against PostgreSQL
+        working-directory: backend
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: posyandu_digital_test
+          DB_USERNAME: postgres
+          DB_PASSWORD: password
+        run: php artisan test
+
+      - name: Verify production route list excludes preview ip-debug
+        working-directory: backend
+        env:
+          APP_ENV: production
+          APP_DEBUG: false
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: posyandu_digital_test
+          DB_USERNAME: postgres
+          DB_PASSWORD: password
+        run: |
+          if php artisan route:list --path=api/preview | grep -q "ip-debug"; then
+            echo "ERROR: api/preview/ip-debug terdaftar pada APP_ENV=production!"
+            exit 1
+          fi

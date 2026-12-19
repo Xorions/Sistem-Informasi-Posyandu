@@ -14,8 +14,10 @@
 /database/data/*.csv
 /database/data/*.xlsx
 /database/data/*.xls
+/database/data/who/
 /storage/app/import-errors/
 /storage/app/import-credentials/
+*.dump
 .phpactor.json
 .phpunit.result.cache
 Homestead.json

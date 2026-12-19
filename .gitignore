@@ -1,10 +1,13 @@
 # Environment & Secrets
 .env
 .env.*
+**/.env
+**/.env.*
 .env.backup
 .env.production
 !.env.example
 !.env.vercel.example
+!backend/.env.example
 
 # Dependencies
 **/node_modules/
@@ -64,7 +67,16 @@ backend/storage/pail/
 Thumbs.db
 desktop.ini
 
-# Backup lokal project
+# Backup lokal project & database
 Posyandu Terpadu - Copy/
 .vercel
-.env*
+backups/
+*.dump
+
+# Data riil production & output impor sensitif (template di backend/database/templates/ tetap di-commit)
+backend/database/data/*.csv
+backend/database/data/*.xlsx
+backend/database/data/*.xls
+backend/database/data/who/
+backend/storage/app/import-errors/
+backend/storage/app/import-credentials/
