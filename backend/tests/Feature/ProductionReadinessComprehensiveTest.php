@@ -450,20 +450,27 @@ class ProductionReadinessComprehensiveTest extends TestCase
         $posyanduCsv = $this->createTempFile('csv', "kode,nama,alamat,desa_kelurahan,ketua,no_telepon\nPSY-01,Posyandu Resmi,Jl. Utama 1,Desa Resmi,Ibu Ketua,081234567890\n");
         $growthCsv = $this->createTempFile('csv', "indicator,gender,age_min,age_max,reference_type,reference_value,source,version\nweight,L,0,0,median,3.30,SYNTHETIC_OFFICIAL_TEST,2020.1\n");
 
-        putenv('ADMIN_NAME=Admin Resmi');
-        putenv('ADMIN_EMAIL=admin@posyandu-resmi.id');
-        putenv('ADMIN_PASSWORD=PasswordKuat#2026!');
-        putenv("POSYANDU_DATA_PATH={$posyanduCsv}");
-        putenv("GROWTH_STANDARDS_PATH={$growthCsv}");
+        $envVars = [
+            'ADMIN_NAME' => 'Admin Resmi',
+            'ADMIN_EMAIL' => 'admin@posyandu-resmi.id',
+            'ADMIN_PASSWORD' => 'PasswordKuat#2026!',
+            'POSYANDU_DATA_PATH' => $posyanduCsv,
+            'GROWTH_STANDARDS_PATH' => $growthCsv,
+        ];
+
+        foreach ($envVars as $k => $v) {
+            putenv("{$k}={$v}");
+            $_ENV[$k] = $v;
+            $_SERVER[$k] = $v;
+        }
 
         try {
             $this->seed(ProductionDatabaseSeeder::class);
         } finally {
-            putenv('ADMIN_NAME');
-            putenv('ADMIN_EMAIL');
-            putenv('ADMIN_PASSWORD');
-            putenv('POSYANDU_DATA_PATH');
-            putenv('GROWTH_STANDARDS_PATH');
+            foreach (array_keys($envVars) as $k) {
+                putenv($k);
+                unset($_ENV[$k], $_SERVER[$k]);
+            }
         }
 
         // Buat file kredensial sisa untuk memicu status WARN
